@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173c32">
 <title>La carta de los Reyes Magos</title>
+<meta name="description" content="Una carta llena de ilusión para Melchor, Gaspar y Baltasar.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Carta de los Reyes Magos">
+<meta property="og:description" content="Una carta llena de ilusión para Melchor, Gaspar y Baltasar.">
+<meta property="og:image" content="https://elisacuenta2-cmyk.github.io/carta-reyes/carta-reyes-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Carta de los Reyes Magos">
+<meta name="twitter:description" content="Una carta llena de ilusión para Melchor, Gaspar y Baltasar.">
+<meta name="twitter:image" content="https://elisacuenta2-cmyk.github.io/carta-reyes/carta-reyes-preview.jpg">
 <style>
 :root{--green:#173c32;--green2:#245447;--red:#9f3438;--gold:#d8b66a;--cream:#fffaf0;--ink:#28352e;--muted:#6d766e;--line:#eadfc9}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 5%,#fff5d9 0,transparent 28%),linear-gradient(145deg,#f8f0df,#f2e7d2);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
@@ -36,17 +47,6 @@ footer{text-align:center;color:#817968;font:12px system-ui,sans-serif;padding:0 
 .hidden{display:none!important}
 @media(max-width:480px){.gift-form{flex-direction:column}.gift-form button{width:100%}.paper{padding:22px 18px}}
 </style>
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="La carta de los Reyes Magos">
-<meta property="og:title" content="Carta de los Reyes Magos">
-<meta property="og:description" content="Una carta llena de ilusión para Melchor, Gaspar y Baltasar.">
-<meta property="og:image" content="https://elisacuenta2-cmyk.github.io/carta-reyes/carta-reyes-preview.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Carta de los Reyes Magos">
-<meta name="twitter:description" content="Una carta llena de ilusión para Melchor, Gaspar y Baltasar.">
-<meta name="twitter:image" content="https://elisacuenta2-cmyk.github.io/carta-reyes/carta-reyes-preview.jpg">
 </head>
 <body>
 <header><div class="eyebrow">Una misión muy especial</div><h1>La carta de los Reyes Magos</h1><p>Un poquito de magia, ilusión… ¡y muchos deseos!</p></header>
@@ -87,11 +87,23 @@ const firebaseConfig = {
   appId: "1:554949657544:web:6e1282ce68ab30085076fd"
 };
 const configured = !Object.values(firebaseConfig).some(v => String(v).includes("PEGA_AQUI"));
-let db=null, currentId=null, currentRef=null, unsubscribe=null, draft=[];
+let db=null, currentId=null, currentRef=null, currentName="", currentShortUrl="", unsubscribe=null, draft=[];
 const $=id=>document.getElementById(id);
 function show(id){$("home").classList.toggle("hidden",id!=="home");$("letter").classList.toggle("hidden",id!=="letter");}
 function err(id,msg){$(id).textContent=msg||"";}
 function makeId(){const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,"0")).join("");}
+function makeShortId(){const a=new Uint8Array(12);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
+function shortUrl(code){return location.origin+location.pathname+"#/c/"+code;}
+async function ensureShortUrl(id, data){
+ let code=data.shortId;
+ if(!code){code=makeShortId();await db.ref("cartas/"+id+"/shortId").transaction(old=>old||code);const snap=await db.ref("cartas/"+id+"/shortId").once("value");code=snap.val();}
+ await db.ref("atajos/"+code).set(id);
+ return shortUrl(code);
+}
+async function openShortLink(code){
+ try{const snap=await db.ref("atajos/"+code).once("value");if(!snap.exists()){err("letterError","No encontramos esta carta. Comprueba que el enlace esté completo.");show("letter");return;}listenToLetter(snap.val());}
+ catch(e){err("letterError","No se pudo abrir el enlace: "+e.message);show("letter");}
+}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderDraft(){
  const ul=$("draftList");ul.innerHTML="";
@@ -111,10 +123,11 @@ function listenToLetter(id){
  currentId=id;currentRef=db.ref("cartas/"+id);
  if(unsubscribe)unsubscribe();
  $("letterError").textContent="";
- unsubscribe=currentRef.on("value",snap=>{
+ unsubscribe=currentRef.on("value",async snap=>{
    if(!snap.exists()){err("letterError","No encontramos esta carta. Comprueba que el enlace esté completo.");return;}
-   const data=snap.val();$("letterTitle").textContent="La carta de "+data.name;
-   $("shareUrl").textContent=location.href;
+   const data=snap.val();currentName=data.name||"";$("letterTitle").textContent="La carta de "+currentName;
+   try{currentShortUrl=await ensureShortUrl(id,data);$("shareUrl").textContent=currentShortUrl;}
+   catch(e){currentShortUrl=location.origin+location.pathname+"#/carta/"+id;$("shareUrl").textContent=currentShortUrl;err("letterError","No se pudo crear el enlace corto. Revisa las reglas de Firebase.");}
    renderGifts(data);
  },e=>err("letterError","No se pudo cargar la carta: "+e.message));
  show("letter");
@@ -122,8 +135,9 @@ function listenToLetter(id){
 async function boot(){
  if(!configured){err("homeError","Antes de usar la web hay que conectar Firebase. Sigue los pasos del archivo LEEME.txt y pega aquí la configuración de tu proyecto.");return;}
  try{firebase.initializeApp(firebaseConfig);await firebase.auth().signInAnonymously();db=firebase.database();
-  const match=location.hash.match(/^#\/carta\/([a-f0-9]{36})$/);
-  if(match)listenToLetter(match[1]);
+  const legacy=location.hash.match(/^#\/carta\/([a-f0-9]{36})$/);
+  const compact=location.hash.match(/^#\/c\/([A-Za-z0-9_-]{16})$/);
+  if(legacy)listenToLetter(legacy[1]);else if(compact)openShortLink(compact[1]);
  }catch(e){err("homeError","No se pudo conectar con Firebase: "+e.message);}
 }
 $("createBtn").onclick=async()=>{
@@ -138,10 +152,10 @@ $("createBtn").onclick=async()=>{
 };
 function addToCurrent(){const v=$("newGift").value.trim();if(!v||!currentRef)return;const id=makeId();currentRef.child("gifts/"+id).set({id,name:v,bought:false}).then(()=>$("newGift").value="").catch(e=>err("letterError","No se pudo añadir: "+e.message));}
 $("addGift").onclick=addToCurrent;$("newGift").addEventListener("keydown",e=>{if(e.key==="Enter")addToCurrent();});
-$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$("copyBtn").textContent="¡Enlace copiado!";setTimeout(()=>$("copyBtn").textContent="Copiar enlace",1800);}catch(e){err("letterError","No se pudo copiar automáticamente. Mantén pulsado el enlace para copiarlo.");}};
-$("whatsBtn").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("Carta de "+$("letterTitle").textContent.replace(/^La carta de /i,"")+"\n"+location.href),"_blank");
+$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(currentShortUrl||location.href);$("copyBtn").textContent="¡Enlace copiado!";setTimeout(()=>$("copyBtn").textContent="Copiar enlace",1800);}catch(e){err("letterError","No se pudo copiar automáticamente. Mantén pulsado el enlace para copiarlo.");}};
+$("whatsBtn").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("Carta de "+currentName+": "+(currentShortUrl||location.href)),"_blank");
 $("backBtn").onclick=()=>{if(unsubscribe&&currentRef){currentRef.off("value");unsubscribe=null;}history.pushState(null,"",location.pathname+location.search);currentId=null;currentRef=null;show("home");};
-window.addEventListener("hashchange",()=>{const m=location.hash.match(/^#\/carta\/([a-f0-9]{36})$/);if(m&&db)listenToLetter(m[1]);else if(!m)show("home");});
+window.addEventListener("hashchange",()=>{const m=location.hash.match(/^#\/carta\/([a-f0-9]{36})$/);const c=location.hash.match(/^#\/c\/([A-Za-z0-9_-]{16})$/);if(m&&db)listenToLetter(m[1]);else if(c&&db)openShortLink(c[1]);else if(!m&&!c)show("home");});
 boot();
 </script>
 </body></html>
