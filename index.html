@@ -7,15 +7,15 @@
 <title>La carta de los Reyes Magos</title>
 <meta name="description" content="Una carta llena de ilusión para Melchor, Gaspar y Baltasar.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Carta de los Reyes Magos">
-<meta property="og:description" content="Una carta llena de ilusión para Melchor, Gaspar y Baltasar.">
-<meta property="og:image" content="https://elisacuenta2-cmyk.github.io/carta-reyes/carta-reyes-preview.jpg">
+<meta property="og:title" content="Cartas a los Reyes Magos">
+<meta property="og:description" content="Escribe tu carta y envía tus deseos a Melchor, Gaspar y Baltasar.">
+<meta property="og:image" content="https://elisacuenta2-cmyk.github.io/carta-reyes/buzon-reyes-preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Carta de los Reyes Magos">
-<meta name="twitter:description" content="Una carta llena de ilusión para Melchor, Gaspar y Baltasar.">
-<meta name="twitter:image" content="https://elisacuenta2-cmyk.github.io/carta-reyes/carta-reyes-preview.jpg">
+<meta name="twitter:title" content="Cartas a los Reyes Magos">
+<meta name="twitter:description" content="Escribe tu carta y envía tus deseos a Melchor, Gaspar y Baltasar.">
+<meta name="twitter:image" content="https://elisacuenta2-cmyk.github.io/carta-reyes/buzon-reyes-preview.jpg">
 <style>
 :root{--green:#173c32;--green2:#245447;--red:#9f3438;--gold:#d8b66a;--cream:#fffaf0;--ink:#28352e;--muted:#6d766e;--line:#eadfc9}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 5%,#fff5d9 0,transparent 28%),linear-gradient(145deg,#f8f0df,#f2e7d2);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
@@ -93,7 +93,7 @@ function show(id){$("home").classList.toggle("hidden",id!=="home");$("letter").c
 function err(id,msg){$(id).textContent=msg||"";}
 function makeId(){const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,"0")).join("");}
 function makeShortId(){const a=new Uint8Array(12);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
-function shortUrl(code){return location.origin+location.pathname+"#/c/"+code;}
+function shortUrl(code){return new URL("carta.html",location.href).href+"#/c/"+code;}
 async function ensureShortUrl(id, data){
  let code=data.shortId;
  if(!code){code=makeShortId();await db.ref("cartas/"+id+"/shortId").transaction(old=>old||code);const snap=await db.ref("cartas/"+id+"/shortId").once("value");code=snap.val();}
