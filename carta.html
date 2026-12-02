@@ -34,7 +34,7 @@ input:focus{border-color:#b38d43;box-shadow:0 0 0 3px #d8b66a30}
 button{border:0;border-radius:10px;padding:13px 18px;background:var(--red);color:white;font:600 14px system-ui,sans-serif;cursor:pointer;transition:.15s}
 button:hover{filter:brightness(1.07);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}
 .primary{width:100%;margin-top:20px;background:var(--green)}.secondary{background:#eee5d3;color:var(--green);border:1px solid #dfd1b6}.small{padding:9px 12px;font-size:12px}
-.link-option{margin:8px 0 14px;font:13px system-ui,sans-serif;color:#526357}.link-option summary{cursor:pointer;padding:7px 0}.link-option input{margin-top:7px}.gift-form{display:flex;gap:9px;margin:17px 0 8px}.gift-form input{flex:1;min-width:0}.gift-form button{white-space:nowrap}
+.link-option{margin:8px 0 14px;font:13px system-ui,sans-serif;color:#526357}.link-option summary{cursor:pointer;padding:7px 0}.link-option input{margin-top:7px}.gift-form{display:flex;flex-direction:column;gap:9px;margin:17px 0 8px}.gift-form input{flex:1;min-width:0}.gift-form button{white-space:nowrap;width:100%}
 ul{list-style:none;padding:0;margin:18px 0}.gift{display:flex;align-items:center;gap:12px;padding:13px 12px;border:1px solid var(--line);border-radius:11px;background:#fffdf7;margin:9px 0;font:15px/1.4 system-ui,sans-serif}
 .gift-link{display:inline-block;margin-top:5px;color:#315b4b;font:12px system-ui,sans-serif;text-decoration:underline}.gift input[type=checkbox]{width:21px;height:21px;accent-color:var(--green);flex:none}.gift-name{flex:1;overflow-wrap:anywhere}.gift.done .gift-name{text-decoration:line-through;color:#899087}.status{font-size:11px;color:#42745b;display:block;margin-top:3px}.remove{background:transparent;color:#9a6b60;padding:5px 8px;font-size:18px}
 .pill{display:inline-block;border-radius:99px;background:#f0e5c9;color:#755c27;padding:6px 11px;font:600 11px system-ui,sans-serif}
@@ -45,7 +45,7 @@ ul{list-style:none;padding:0;margin:18px 0}.gift{display:flex;align-items:center
 .empty{text-align:center;color:#8b897d;font:14px system-ui,sans-serif;padding:22px 5px}
 footer{text-align:center;color:#817968;font:12px system-ui,sans-serif;padding:0 20px 28px}
 .hidden{display:none!important}
-@media(max-width:480px){.gift-form{flex-direction:column}.gift-form button{width:100%}.paper{padding:22px 18px}}
+@media(max-width:480px){.paper{padding:22px 18px}}
 </style>
 </head>
 <body>
@@ -54,7 +54,7 @@ footer{text-align:center;color:#817968;font:12px system-ui,sans-serif;padding:0 
 <section class="paper" id="home"><div class="content">
 <div class="center"><div class="stars">✦ ✧ ✦</div><h2>¿Preparamos tu carta?</h2><p class="intro">Escribe tu nombre y cuéntales a Melchor, Gaspar y Baltasar qué regalos te harían mucha ilusión.</p></div>
 <label for="childName">¿Cómo te llamas?</label><input id="childName" maxlength="45" placeholder="Tu nombre">
-<label for="firstGift">¿Qué te gustaría pedir?</label><div class="gift-form"><input id="firstGift" maxlength="100" placeholder="Por ejemplo: una bicicleta"><button id="addFirst">Añadir regalo</button></div><details class="link-option"><summary>Añadir enlace del regalo (opcional)</summary><input id="firstGiftUrl" type="url" inputmode="url" placeholder="https://..." aria-label="Enlace del regalo"></details>
+<label for="firstGift">¿Qué te gustaría pedir?</label><div class="gift-form"><input id="firstGift" maxlength="100" placeholder="Por ejemplo: una bicicleta"><details class="link-option"><summary>Añadir enlace del regalo (opcional)</summary><input id="firstGiftUrl" type="url" inputmode="url" placeholder="https://..." aria-label="Enlace del regalo"></details><button id="addFirst">Añadir regalo</button></div>
 <ul id="draftList"></ul>
 <button class="primary" id="createBtn">Enviar mi carta a los Reyes ✨</button>
 
@@ -63,7 +63,7 @@ footer{text-align:center;color:#817968;font:12px system-ui,sans-serif;padding:0 
 <section class="paper hidden" id="letter"><div class="content">
 <button class="back" id="backBtn">← Volver al inicio</button>
 <div class="center"><div class="stars">✦ ✧ ✦</div><span class="pill">Carta para Sus Majestades</span><h2 id="letterTitle" style="margin-top:12px"></h2><p class="intro">Esta es la lista de deseos. Los Reyes Magos pueden marcar los regalos que ya están preparados.</p></div>
-<div class="gift-form"><input id="newGift" maxlength="100" placeholder="Añadir otro regalo…"><button id="addGift">Añadir</button></div><details class="link-option"><summary>Añadir enlace del regalo (opcional)</summary><input id="newGiftUrl" type="url" inputmode="url" placeholder="https://..." aria-label="Enlace del regalo"></details>
+<div class="gift-form"><input id="newGift" maxlength="100" placeholder="Añadir otro regalo…"><details class="link-option"><summary>Añadir enlace del regalo (opcional)</summary><input id="newGiftUrl" type="url" inputmode="url" placeholder="https://..." aria-label="Enlace del regalo"></details><button id="addGift">Añadir</button></div>
 <div id="giftArea"></div>
 <div class="share"><p><strong>Comparte esta carta con los Reyes Magos</strong><br>Envía este enlace por WhatsApp. Quien lo tenga podrá ver la lista y actualizar los regalos.</p><div class="share-url" id="shareUrl"></div><button class="small" id="copyBtn">Copiar enlace</button> <button class="small secondary" id="whatsBtn">Compartir por WhatsApp</button></div>
 <p class="notice">Los cambios se sincronizan automáticamente. No marques un regalo hasta que esté comprado o reservado.</p>
