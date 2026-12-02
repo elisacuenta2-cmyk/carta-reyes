@@ -34,9 +34,9 @@ input:focus{border-color:#b38d43;box-shadow:0 0 0 3px #d8b66a30}
 button{border:0;border-radius:10px;padding:13px 18px;background:var(--red);color:white;font:600 14px system-ui,sans-serif;cursor:pointer;transition:.15s}
 button:hover{filter:brightness(1.07);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}
 .primary{width:100%;margin-top:20px;background:var(--green)}.secondary{background:#eee5d3;color:var(--green);border:1px solid #dfd1b6}.small{padding:9px 12px;font-size:12px}
-.gift-form{display:flex;gap:9px;margin:17px 0 8px}.gift-form input{flex:1;min-width:0}.gift-form button{white-space:nowrap}
+.link-option{margin:8px 0 14px;font:13px system-ui,sans-serif;color:#526357}.link-option summary{cursor:pointer;padding:7px 0}.link-option input{margin-top:7px}.gift-form{display:flex;gap:9px;margin:17px 0 8px}.gift-form input{flex:1;min-width:0}.gift-form button{white-space:nowrap}
 ul{list-style:none;padding:0;margin:18px 0}.gift{display:flex;align-items:center;gap:12px;padding:13px 12px;border:1px solid var(--line);border-radius:11px;background:#fffdf7;margin:9px 0;font:15px/1.4 system-ui,sans-serif}
-.gift input[type=checkbox]{width:21px;height:21px;accent-color:var(--green);flex:none}.gift-name{flex:1;overflow-wrap:anywhere}.gift.done .gift-name{text-decoration:line-through;color:#899087}.status{font-size:11px;color:#42745b;display:block;margin-top:3px}.remove{background:transparent;color:#9a6b60;padding:5px 8px;font-size:18px}
+.gift-link{display:inline-block;margin-top:5px;color:#315b4b;font:12px system-ui,sans-serif;text-decoration:underline}.gift input[type=checkbox]{width:21px;height:21px;accent-color:var(--green);flex:none}.gift-name{flex:1;overflow-wrap:anywhere}.gift.done .gift-name{text-decoration:line-through;color:#899087}.status{font-size:11px;color:#42745b;display:block;margin-top:3px}.remove{background:transparent;color:#9a6b60;padding:5px 8px;font-size:18px}
 .pill{display:inline-block;border-radius:99px;background:#f0e5c9;color:#755c27;padding:6px 11px;font:600 11px system-ui,sans-serif}
 .share{border:1px dashed #c9ad6d;background:#fff8e6;border-radius:12px;padding:15px;margin-top:20px}
 .share p{font:13px/1.5 system-ui,sans-serif;color:#5d5a4d;margin:0 0 9px}.share-url{font:12px system-ui,sans-serif;overflow-wrap:anywhere;color:#315b4b;margin-bottom:12px}
@@ -54,7 +54,7 @@ footer{text-align:center;color:#817968;font:12px system-ui,sans-serif;padding:0 
 <section class="paper" id="home"><div class="content">
 <div class="center"><div class="stars">✦ ✧ ✦</div><h2>¿Preparamos tu carta?</h2><p class="intro">Escribe tu nombre y cuéntales a Melchor, Gaspar y Baltasar qué regalos te harían mucha ilusión.</p></div>
 <label for="childName">¿Cómo te llamas?</label><input id="childName" maxlength="45" placeholder="Tu nombre">
-<label for="firstGift">¿Qué te gustaría pedir?</label><div class="gift-form"><input id="firstGift" maxlength="100" placeholder="Por ejemplo: una bicicleta"><button id="addFirst">Añadir regalo</button></div>
+<label for="firstGift">¿Qué te gustaría pedir?</label><div class="gift-form"><input id="firstGift" maxlength="100" placeholder="Por ejemplo: una bicicleta"><button id="addFirst">Añadir regalo</button></div><details class="link-option"><summary>Añadir enlace del regalo (opcional)</summary><input id="firstGiftUrl" type="url" inputmode="url" placeholder="https://..." aria-label="Enlace del regalo"></details>
 <ul id="draftList"></ul>
 <button class="primary" id="createBtn">Enviar mi carta a los Reyes ✨</button>
 
@@ -63,7 +63,7 @@ footer{text-align:center;color:#817968;font:12px system-ui,sans-serif;padding:0 
 <section class="paper hidden" id="letter"><div class="content">
 <button class="back" id="backBtn">← Volver al inicio</button>
 <div class="center"><div class="stars">✦ ✧ ✦</div><span class="pill">Carta para Sus Majestades</span><h2 id="letterTitle" style="margin-top:12px"></h2><p class="intro">Esta es la lista de deseos. Los Reyes Magos pueden marcar los regalos que ya están preparados.</p></div>
-<div class="gift-form"><input id="newGift" maxlength="100" placeholder="Añadir otro regalo…"><button id="addGift">Añadir</button></div>
+<div class="gift-form"><input id="newGift" maxlength="100" placeholder="Añadir otro regalo…"><button id="addGift">Añadir</button></div><details class="link-option"><summary>Añadir enlace del regalo (opcional)</summary><input id="newGiftUrl" type="url" inputmode="url" placeholder="https://..." aria-label="Enlace del regalo"></details>
 <div id="giftArea"></div>
 <div class="share"><p><strong>Comparte esta carta con los Reyes Magos</strong><br>Envía este enlace por WhatsApp. Quien lo tenga podrá ver la lista y actualizar los regalos.</p><div class="share-url" id="shareUrl"></div><button class="small" id="copyBtn">Copiar enlace</button> <button class="small secondary" id="whatsBtn">Compartir por WhatsApp</button></div>
 <p class="notice">Los cambios se sincronizan automáticamente. No marques un regalo hasta que esté comprado o reservado.</p>
@@ -109,13 +109,17 @@ function renderDraft(){
  const ul=$("draftList");ul.innerHTML="";
  draft.forEach((g,i)=>{const li=document.createElement("li");li.className="gift";li.innerHTML=`<span class="gift-name">${escapeHtml(g.name)}</span><button class="remove" aria-label="Eliminar regalo" title="Eliminar">×</button>`;li.querySelector("button").onclick=()=>{draft.splice(i,1);renderDraft();};ul.appendChild(li);});
 }
-function addDraft(){const v=$("firstGift").value.trim();if(!v)return;draft.push({id:makeId(),name:v,bought:false});$("firstGift").value="";renderDraft();}
+function cleanGiftUrl(value){
+ const raw=(value||"").trim();if(!raw)return "";
+ try{const u=new URL(/^https?:\/\//i.test(raw)?raw:"https://"+raw);return ["http:","https:"].includes(u.protocol)?u.href:null;}catch(e){return null;}
+}
+function addDraft(){const v=$("firstGift").value.trim();if(!v)return;const url=cleanGiftUrl($("firstGiftUrl").value);if(url===null){err("homeError","El enlace no parece válido. Comprueba que empieza por https:// o http://.");return;}draft.push({id:makeId(),name:v,bought:false,...(url?{url}:{})});$("firstGift").value="";$("firstGiftUrl").value="";$("firstGiftUrl").closest("details").open=false;err("homeError","");renderDraft();}
 $("addFirst").onclick=addDraft;$("firstGift").addEventListener("keydown",e=>{if(e.key==="Enter")addDraft();});
 function renderGifts(data){
  const area=$("giftArea"), gifts=Object.values(data.gifts||{});area.innerHTML="";
  if(!gifts.length){area.innerHTML='<div class="empty">Todavía no hay regalos en la lista. ¡Podéis añadir el primero!</div>';return;}
  const ul=document.createElement("ul");
- gifts.forEach(g=>{const li=document.createElement("li");li.className="gift"+(g.bought?" done":"");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!g.bought;cb.setAttribute("aria-label","Marcar como comprado");cb.onchange=()=>currentRef.child("gifts/"+g.id+"/bought").set(cb.checked).catch(e=>err("letterError","No se pudo guardar el cambio: "+e.message));const span=document.createElement("span");span.className="gift-name";span.textContent=g.name;if(g.bought){const small=document.createElement("small");small.className="status";small.textContent="✓ ¡Ya está preparado!";span.appendChild(small);}const del=document.createElement("button");del.className="remove";del.textContent="×";del.title="Eliminar regalo";del.setAttribute("aria-label","Eliminar regalo");del.onclick=()=>{if(confirm("¿Eliminar este regalo de la lista?"))currentRef.child("gifts/"+g.id).remove();};li.append(cb,span,del);ul.appendChild(li);});
+ gifts.forEach(g=>{const li=document.createElement("li");li.className="gift"+(g.bought?" done":"");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!g.bought;cb.setAttribute("aria-label","Marcar como comprado");cb.onchange=()=>currentRef.child("gifts/"+g.id+"/bought").set(cb.checked).catch(e=>err("letterError","No se pudo guardar el cambio: "+e.message));const span=document.createElement("span");span.className="gift-name";span.textContent=g.name;if(g.url){const a=document.createElement("a");a.className="gift-link";a.href=g.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver regalo";span.appendChild(document.createElement("br"));span.appendChild(a);}if(g.bought){const small=document.createElement("small");small.className="status";small.textContent="✓ ¡Ya está preparado!";span.appendChild(small);}const del=document.createElement("button");del.className="remove";del.textContent="×";del.title="Eliminar regalo";del.setAttribute("aria-label","Eliminar regalo");del.onclick=()=>{if(confirm("¿Eliminar este regalo de la lista?"))currentRef.child("gifts/"+g.id).remove();};li.append(cb,span,del);ul.appendChild(li);});
  area.appendChild(ul);
  const done=gifts.filter(g=>g.bought).length;const summary=document.createElement("p");summary.className="notice";summary.textContent=`${done} de ${gifts.length} regalos preparados`;area.appendChild(summary);
 }
@@ -150,7 +154,7 @@ $("createBtn").onclick=async()=>{
  catch(e){err("homeError","No se pudo crear la carta: "+e.message);}
  finally{$("createBtn").disabled=false;}
 };
-function addToCurrent(){const v=$("newGift").value.trim();if(!v||!currentRef)return;const id=makeId();currentRef.child("gifts/"+id).set({id,name:v,bought:false}).then(()=>$("newGift").value="").catch(e=>err("letterError","No se pudo añadir: "+e.message));}
+function addToCurrent(){const v=$("newGift").value.trim();if(!v||!currentRef)return;const url=cleanGiftUrl($("newGiftUrl").value);if(url===null){err("letterError","El enlace no parece válido. Comprueba que empieza por https:// o http://.");return;}const id=makeId();currentRef.child("gifts/"+id).set({id,name:v,bought:false,...(url?{url}:{})}).then(()=>{$("newGift").value="";$("newGiftUrl").value="";$("newGiftUrl").closest("details").open=false;err("letterError","");}).catch(e=>err("letterError","No se pudo añadir: "+e.message));}
 $("addGift").onclick=addToCurrent;$("newGift").addEventListener("keydown",e=>{if(e.key==="Enter")addToCurrent();});
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(currentShortUrl||location.href);$("copyBtn").textContent="¡Enlace copiado!";setTimeout(()=>$("copyBtn").textContent="Copiar enlace",1800);}catch(e){err("letterError","No se pudo copiar automáticamente. Mantén pulsado el enlace para copiarlo.");}};
 $("whatsBtn").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("Carta de "+currentName+": "+(currentShortUrl||location.href)),"_blank");
